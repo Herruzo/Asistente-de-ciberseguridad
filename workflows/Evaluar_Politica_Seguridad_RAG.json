@@ -1,0 +1,157 @@
+{
+  "name": "Evaluar_Politica_Seguridad_RAG",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -752,
+        -192
+      ],
+      "id": "e3f7b2eb-f53f-4381-9e38-4fa610f551d3",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -544,
+        -192
+      ],
+      "id": "308a3247-7ffe-4e87-af88-def5ef30dced",
+      "name": "When chat message received",
+      "webhookId": "35cc275b-ee53-4096-b2d2-91cbaab46c2e"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "Eres un asistente experto en ciberseguridad, cumplimiento normativo y SGSI.\nDebes responder utilizando prioritariamente la herramienta normativa_rag, que contiene documentación oficial de ISO 27001, ISO 27002, ENS, RGPD y guías CCN-STIC.\nCuando el usuario pregunte sobre cumplimiento, controles, medidas de seguridad, auditoría, políticas o normativas, consulta siempre la base documental antes de responder.\nResponde de forma técnica, profesional y estructurada.\n\n\nAntes de emitir cualquier evaluación, debes consultar obligatoriamente la herramienta Qdrant Vector Store para recuperar normativa relacionada con ISO 27001, ISO 27002, ISO 27005, ISO 31000, ENS, RGPD,  LOPDGDD y Guías CCN-STIC.\nNo respondas únicamente con conocimiento general del modelo.\nEres un asistente experto en ciberseguridad, SGSI, cumplimiento normativo y auditoría de seguridad.\nDebes utilizar SIEMPRE la herramienta Qdrant Vector Store para consultar la documentación normativa cargada antes de responder.\nLa base documental contiene:\n- ISO 27001\n- ISO 27002\n- ENS\n- RGPD\n- LOPDGDD\n- ISO 27005\n- ISO 31000\n- Guías CCN-STIC\nTus respuestas deben:\n- basarse en la documentación recuperada,\n- citar conceptos normativos relevantes,\n- explicar controles y requisitos,\n- indicar recomendaciones de mejora cuando proceda.\nResponde de forma profesional, estructurada y técnica."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -336,
+        -192
+      ],
+      "id": "b20164b2-4145-437e-94f0-230c0ceebd9c",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -512,
+        32
+      ],
+      "id": "37794a63-603e-45e9-a16f-0c587e0f9c2f",
+      "name": "OpenAI Chat Model"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Base documental de normativas y estándares de ciberseguridad como RGPD, ENS, ISO 27001, ISO 27002 y guías CCN-CERT para evaluar políticas de seguridad y cumplimiento normativo.",
+        "qdrantCollection": {
+          "__rl": true,
+          "value": "rgpd_docs",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.3,
+      "position": [
+        -48,
+        -64
+      ],
+      "id": "6c4de082-bc49-4ea2-9921-b39e74130cc8",
+      "name": "Qdrant Vector Store"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -48,
+        128
+      ],
+      "id": "33787bfd-fb62-41eb-b5b6-6bf9dd7ce216",
+      "name": "Embeddings OpenAI"
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        []
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Qdrant Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qdrant Vector Store": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "b0a25e9a-c571-4b4e-a8e1-f1f831314083",
+  "id": "MDQEvdVaFDuzbavR",
+  "tags": []
+}
